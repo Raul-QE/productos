@@ -71,42 +71,64 @@ function initializeMobileMenu() {
 }
 
 function initializeSearchModal() {
-    const searchModal = document.getElementById('search-modal');
+    const searchPanel = document.getElementById('search-panel');
     const searchButton = document.getElementById('search-button');
     const mobileSearchButton = document.getElementById('mobile-search-button');
-    const closeSearch = document.getElementById('close-search');
+    const searchInput = document.getElementById('search-input');
+    const searchSubmit = document.getElementById('search-submit');
 
-    function openSearchModal() {
-        if (searchModal) {
-            searchModal.classList.remove('none');
-            searchModal.classList.add('anim');
-            document.body.style.overflow = 'hidden';
-        }
+    if (!searchPanel || !searchInput) return;
+
+    function openSearch() {
+        searchPanel.classList.remove('hidden');
+        searchInput.focus();
     }
 
-    function closeSearchModal() {
-        if (searchModal) {
-            searchModal.classList.add('none');
-            document.body.style.overflow = '';
-        }
+    function closeSearch() {
+        searchPanel.classList.add('hidden');
     }
 
-    if (searchButton) searchButton.addEventListener('click', openSearchModal);
-    if (mobileSearchButton) mobileSearchButton.addEventListener('click', openSearchModal);
-    if (closeSearch) closeSearch.addEventListener('click', closeSearchModal);
+    function doSearch() {
+        const query = searchInput.value.trim();
+        if (!query) return;
 
-    if (searchModal) {
-        searchModal.addEventListener('click', function(e) {
-            if (e.target === searchModal) {
-                closeSearchModal();
-            }
+        const baseUrl = 'https://www.ds3comunicaciones.com/find.html';
+
+        const params = new URLSearchParams({
+            q: query,
+            cx: 'partner-pub-9265252540298851:f2549i3fi60',
+            cof: 'FORID:10',
+            ie: 'ISO-8859-1',
+            sa: 'Buscar'
         });
+
+        window.location.href = `${baseUrl}?${params.toString()}`;
     }
 
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && searchModal && !searchModal.classList.contains('none')) {
-            closeSearchModal();
+    if (searchButton) searchButton.addEventListener('click', openSearch);
+    if (mobileSearchButton) mobileSearchButton.addEventListener('click', openSearch);
+
+    if (searchSubmit) searchSubmit.addEventListener('click', doSearch);
+
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            doSearch();
         }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (
+            !searchPanel.contains(e.target) &&
+            !searchButton?.contains(e.target) &&
+            !mobileSearchButton?.contains(e.target)
+        ) {
+            closeSearch();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSearch();
     });
 }
 
